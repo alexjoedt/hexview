@@ -101,6 +101,9 @@ type ConversionResult struct {
 
 	// ASCII representation (printable chars, '.' for non-printable)
 	ASCII string `json:"ascii,omitempty"`
+
+	// Base64 encoding of the raw bytes
+	Base64 string `json:"base64,omitempty"`
 }
 
 // ModbusRegister represents a single 16-bit Modbus register

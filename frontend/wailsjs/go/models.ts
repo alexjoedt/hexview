@@ -72,6 +72,7 @@ export namespace models {
 	    binary?: string;
 	    bytes?: string;
 	    ascii?: string;
+	    base64?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new ConversionResult(source);
@@ -150,6 +151,7 @@ export namespace models {
 	        this.binary = source["binary"];
 	        this.bytes = source["bytes"];
 	        this.ascii = source["ascii"];
+	        this.base64 = source["base64"];
 	    }
 	}
 	export class ModbusCombined32 {

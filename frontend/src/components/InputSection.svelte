@@ -30,6 +30,8 @@
     ? 'Enter binary (e.g., 01001000 01100101)'
     : inputMode === 'modbus'
     ? 'Enter registers: hex (1234 5678), decimal (d1000 d2000), or mixed'
+    : inputMode === 'base64'
+    ? 'Enter base64 (e.g., SGVsbG8= or SGVsbG8)'
     : 'Enter decimal (e.g., 100, 10.5, or 10,2)'
     
   $: isModbus = inputMode === 'modbus'

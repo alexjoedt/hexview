@@ -6,6 +6,10 @@ export function ConvertBinary(arg1) {
   return window['go']['main']['App']['ConvertBinary'](arg1);
 }
 
+export function ConvertBase64(arg1) {
+  return window['go']['main']['App']['ConvertBase64'](arg1);
+}
+
 export function ConvertFloat(arg1, arg2) {
   return window['go']['main']['App']['ConvertFloat'](arg1, arg2);
 }

@@ -1080,3 +1080,79 @@ func bytesEqual(a, b []byte) bool {
 	}
 	return true
 }
+
+// ============================================================================
+// Base64 Tests
+// ============================================================================
+
+func TestBase64Encode(t *testing.T) {
+	tests := []struct {
+		name  string
+		input []byte
+		want  string
+	}{
+		{"hello", []byte("Hello"), "SGVsbG8="},
+		{"single byte", []byte{0xff}, "/w=="},
+		{"empty", []byte{}, ""},
+		{"binary data", []byte{0x00, 0x01, 0x02, 0x03}, "AAECAw=="},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := Base64Encode(tt.input)
+			if got != tt.want {
+				t.Errorf("Base64Encode() = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestBase64Decode(t *testing.T) {
+	tests := []struct {
+		name    string
+		input   string
+		want    []byte
+		wantErr bool
+	}{
+		{"hello", "SGVsbG8=", []byte("Hello"), false},
+		{"single byte", "/w==", []byte{0xff}, false},
+		{"url-safe encoding", "SGVsbG8=", []byte("Hello"), false},
+		{"unpadded", "SGVsbG8", []byte("Hello"), false},
+		{"binary data", "AAECAw==", []byte{0x00, 0x01, 0x02, 0x03}, false},
+		{"empty string", "", nil, true},
+		{"invalid base64", "!!!invalid!!!", nil, true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := Base64Decode(tt.input)
+			if (err != nil) != tt.wantErr {
+				t.Errorf("Base64Decode() error = %v, wantErr %v", err, tt.wantErr)
+				return
+			}
+			if !tt.wantErr && !bytesEqual(got, tt.want) {
+				t.Errorf("Base64Decode() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestBase64RoundTrip(t *testing.T) {
+	inputs := [][]byte{
+		[]byte("Hello, World!"),
+		{0x00, 0x01, 0x02, 0x03, 0xff, 0xfe},
+		[]byte("network engineers rock"),
+	}
+
+	for _, input := range inputs {
+		encoded := Base64Encode(input)
+		decoded, err := Base64Decode(encoded)
+		if err != nil {
+			t.Errorf("Base64Decode(Base64Encode(%v)) error = %v", input, err)
+			continue
+		}
+		if !bytesEqual(decoded, input) {
+			t.Errorf("Base64 round-trip failed: got %v, want %v", decoded, input)
+		}
+	}
+}

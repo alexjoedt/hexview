@@ -1,7 +1,7 @@
 /**
  * Wails API wrapper functions
  */
-import { ConvertHex, ConvertInt, ConvertIntAuto, ConvertBinary, ConvertModbusRegisters } from '../../wailsjs/go/main/App.js'
+import { ConvertHex, ConvertInt, ConvertIntAuto, ConvertBinary, ConvertModbusRegisters, ConvertBase64 } from '../../wailsjs/go/main/App.js'
 
 /**
  * Convert hex string to all formats
@@ -39,6 +39,13 @@ export async function convertModbus(input) {
 }
 
 /**
+ * Decode base64 string and convert to all formats
+ */
+export async function convertBase64(base64Input) {
+  return await ConvertBase64(base64Input)
+}
+
+/**
  * Perform conversion based on input mode
  */
 export async function convert(inputValue, inputMode, intType) {
@@ -52,6 +59,8 @@ export async function convert(inputValue, inputMode, intType) {
       return await convertIntAuto(inputValue)
     case 'modbus':
       return await convertModbus(inputValue)
+    case 'base64':
+      return await convertBase64(inputValue)
     default:
       throw new Error(`Unknown input mode: ${inputMode}`)
   }

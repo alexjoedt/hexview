@@ -4,6 +4,8 @@ import {models} from '../models';
 
 export function ConvertBinary(arg1:string):Promise<models.ConversionResult>;
 
+export function ConvertBase64(arg1:string):Promise<models.ConversionResult>;
+
 export function ConvertFloat(arg1:string,arg2:string):Promise<models.ConversionResult>;
 
 export function ConvertHex(arg1:string):Promise<models.ConversionResult>;

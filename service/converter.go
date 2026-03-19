@@ -37,6 +37,7 @@ func (c *Converter) ConvertHex(hexInput string) (*models.ConversionResult, error
 	result.Binary = convert.BytesToBinary(bytes)
 	result.Bytes = convert.BytesToHex(bytes)
 	result.ASCII = bytesToASCII(bytes)
+	result.Base64 = convert.Base64Encode(bytes)
 
 	// Try all signed integer conversions (Big Endian)
 	if v, err := convert.HexToInt8(hexInput); err == nil {
@@ -229,6 +230,7 @@ func (c *Converter) ConvertInt(intInput string, intType string) (*models.Convers
 		result.Binary = convert.BytesToBinary(bytes)
 		result.Bytes = hexStr
 		result.ASCII = bytesToASCII(bytes)
+		result.Base64 = convert.Base64Encode(bytes)
 		result.Int8BE = &val
 		result.Int8BEHex = hexStr
 		return result, nil
@@ -245,6 +247,7 @@ func (c *Converter) ConvertInt(intInput string, intType string) (*models.Convers
 		result.Binary = convert.BytesToBinary(bytes)
 		result.Bytes = hexStrBE
 		result.ASCII = bytesToASCII(bytes)
+		result.Base64 = convert.Base64Encode(bytes)
 		result.Int16BE = &val
 		result.Int16BEHex = hexStrBE
 		if vLE, err := convert.HexToInt16LE(hexStrLE); err == nil {
@@ -265,6 +268,7 @@ func (c *Converter) ConvertInt(intInput string, intType string) (*models.Convers
 		result.Binary = convert.BytesToBinary(bytes)
 		result.Bytes = hexStrBE
 		result.ASCII = bytesToASCII(bytes)
+		result.Base64 = convert.Base64Encode(bytes)
 		result.Int32BE = &val
 		result.Int32BEHex = hexStrBE
 		if vLE, err := convert.HexToInt32LE(hexStrLE); err == nil {
@@ -285,6 +289,7 @@ func (c *Converter) ConvertInt(intInput string, intType string) (*models.Convers
 		result.Binary = convert.BytesToBinary(bytes)
 		result.Bytes = hexStrBE
 		result.ASCII = bytesToASCII(bytes)
+		result.Base64 = convert.Base64Encode(bytes)
 		result.Int64BE = &val
 		result.Int64BEHex = hexStrBE
 		if vLE, err := convert.HexToInt64LE(hexStrLE); err == nil {
@@ -304,6 +309,7 @@ func (c *Converter) ConvertInt(intInput string, intType string) (*models.Convers
 		result.Binary = convert.BytesToBinary(bytes)
 		result.Bytes = hexStr
 		result.ASCII = bytesToASCII(bytes)
+		result.Base64 = convert.Base64Encode(bytes)
 		result.Uint8BE = &val
 		result.Uint8BEHex = hexStr
 		return result, nil
@@ -320,6 +326,7 @@ func (c *Converter) ConvertInt(intInput string, intType string) (*models.Convers
 		result.Binary = convert.BytesToBinary(bytes)
 		result.Bytes = hexStrBE
 		result.ASCII = bytesToASCII(bytes)
+		result.Base64 = convert.Base64Encode(bytes)
 		result.Uint16BE = &val
 		result.Uint16BEHex = hexStrBE
 		if vLE, err := convert.HexToUint16LE(hexStrLE); err == nil {
@@ -340,6 +347,7 @@ func (c *Converter) ConvertInt(intInput string, intType string) (*models.Convers
 		result.Binary = convert.BytesToBinary(bytes)
 		result.Bytes = hexStrBE
 		result.ASCII = bytesToASCII(bytes)
+		result.Base64 = convert.Base64Encode(bytes)
 		result.Uint32BE = &val
 		result.Uint32BEHex = hexStrBE
 		if vLE, err := convert.HexToUint32LE(hexStrLE); err == nil {
@@ -360,6 +368,7 @@ func (c *Converter) ConvertInt(intInput string, intType string) (*models.Convers
 		result.Binary = convert.BytesToBinary(bytes)
 		result.Bytes = hexStrBE
 		result.ASCII = bytesToASCII(bytes)
+		result.Base64 = convert.Base64Encode(bytes)
 		result.Uint64BE = &val
 		result.Uint64BEHex = hexStrBE
 		if vLE, err := convert.HexToUint64LE(hexStrLE); err == nil {
@@ -407,6 +416,7 @@ func (c *Converter) ConvertIntAuto(intInput string) (*models.ConversionResult, e
 			result.Binary = convert.BytesToBinary(bytes)
 			result.Bytes = hexStr
 			result.ASCII = bytesToASCII(bytes)
+			result.Base64 = convert.Base64Encode(bytes)
 		}
 	}
 
@@ -540,6 +550,7 @@ func (c *Converter) convertFloatAuto(floatInput string) (*models.ConversionResul
 			result.Binary = convert.BytesToBinary(bytes)
 			result.Bytes = hexStr
 			result.ASCII = bytesToASCII(bytes)
+			result.Base64 = convert.Base64Encode(bytes)
 		}
 	}
 
@@ -620,6 +631,7 @@ func (c *Converter) ConvertBinary(binaryInput string) (*models.ConversionResult,
 	result.Binary = convert.BytesToBinary(bytes)
 	result.Bytes = convert.BytesToHex(bytes)
 	result.ASCII = bytesToASCII(bytes)
+	result.Base64 = convert.Base64Encode(bytes)
 
 	hexStr := convert.BytesToHex(bytes)
 
@@ -814,6 +826,7 @@ func (c *Converter) ConvertFloat(floatInput string, floatType string) (*models.C
 		result.Binary = convert.BytesToBinary(bytes)
 		result.Bytes = hexStrBE
 		result.ASCII = bytesToASCII(bytes)
+		result.Base64 = convert.Base64Encode(bytes)
 
 		formatted := formatFloat32(val)
 		result.Float32BE = &formatted
@@ -860,6 +873,7 @@ func (c *Converter) ConvertFloat(floatInput string, floatType string) (*models.C
 		result.Binary = convert.BytesToBinary(bytes)
 		result.Bytes = hexStrBE
 		result.ASCII = bytesToASCII(bytes)
+		result.Base64 = convert.Base64Encode(bytes)
 
 		formatted := formatFloat64(val)
 		result.Float64BE = &formatted
@@ -898,6 +912,21 @@ func (c *Converter) ConvertFloat(floatInput string, floatType string) (*models.C
 	default:
 		return nil, fmt.Errorf("unsupported float type: %s", floatType)
 	}
+}
+
+// ConvertBase64 decodes a base64 string and performs all possible conversions on the resulting bytes.
+func (c *Converter) ConvertBase64(base64Input string) (*models.ConversionResult, error) {
+	if base64Input == "" {
+		return nil, fmt.Errorf("empty input")
+	}
+
+	bytes, err := convert.Base64Decode(base64Input)
+	if err != nil {
+		return nil, fmt.Errorf("invalid base64 input: %w", err)
+	}
+
+	hexStr := convert.BytesToHex(bytes)
+	return c.ConvertHex(hexStr)
 }
 
 // ConvertModbusRegisters converts an array of 16-bit register values.
