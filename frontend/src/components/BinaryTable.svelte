@@ -68,6 +68,17 @@
           {/if}
         </td>
       </tr>
+      <tr class:unavailable={!hasValue(result?.base64)}>
+        <td class="type-cell">
+          <span class="type-badge base64">BASE64</span>
+        </td>
+        <td class="value-cell-with-copy mono wide">
+          <span class="value-text">{formatValue(result?.base64)}</span>
+          {#if hasValue(result?.base64)}
+            <CopyButton value={result.base64} {onCopy} />
+          {/if}
+        </td>
+      </tr>
     </tbody>
   </table>
 </div>
@@ -200,6 +211,11 @@
   .type-badge.ascii {
     background: rgba(16, 185, 129, 0.12);
     color: var(--color-int-unsigned);
+  }
+
+  .type-badge.base64 {
+    background: rgba(59, 130, 246, 0.12);
+    color: var(--color-int-signed);
   }
 
   .ascii-value {

@@ -68,3 +68,9 @@ func (a *App) ConvertFloat(floatInput string, floatType string) (*models.Convers
 func (a *App) ConvertModbusRegisters(input string) (*models.ModbusResult, error) {
 	return a.converter.ConvertModbusRegisters(input)
 }
+
+// ConvertBase64 decodes a base64 string and performs all possible conversions on the resulting bytes.
+// This method is exported to the frontend via Wails bindings.
+func (a *App) ConvertBase64(base64Input string) (*models.ConversionResult, error) {
+	return a.converter.ConvertBase64(base64Input)
+}

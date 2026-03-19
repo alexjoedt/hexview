@@ -21,6 +21,7 @@
 package convert
 
 import (
+	"encoding/base64"
 	"encoding/binary"
 	"encoding/hex"
 	"errors"
@@ -1256,4 +1257,33 @@ func Uint32ToBinaryCDAB(n uint32) string {
 // Uint64ToBinaryCDAB converts a uint64 to a binary string (mid-little-endian/CDAB).
 func Uint64ToBinaryCDAB(n uint64) string {
 	return intToBinaryCDAB(n, 8)
+}
+
+// Base64Encode encodes a byte slice to a standard base64 string.
+func Base64Encode(b []byte) string {
+	return base64.StdEncoding.EncodeToString(b)
+}
+
+// Base64Decode decodes a base64 string (standard or URL-safe encoding) to a byte slice.
+// It accepts both padded and unpadded input.
+func Base64Decode(input string) ([]byte, error) {
+	if input == "" {
+		return nil, ErrEmptyInput
+	}
+	// Try standard encoding first, then URL-safe encoding
+	b, err := base64.StdEncoding.DecodeString(input)
+	if err != nil {
+		b, err = base64.URLEncoding.DecodeString(input)
+		if err != nil {
+			// Try without padding
+			b, err = base64.RawStdEncoding.DecodeString(input)
+			if err != nil {
+				b, err = base64.RawURLEncoding.DecodeString(input)
+				if err != nil {
+					return nil, fmt.Errorf("invalid base64 input: %w", err)
+				}
+			}
+		}
+	}
+	return b, nil
 }

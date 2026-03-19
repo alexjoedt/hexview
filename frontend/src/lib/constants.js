@@ -37,6 +37,7 @@ export const INPUT_MODES = [
   { value: 'hex', label: 'Hex' },
   { value: 'int', label: 'Decimal' },
   { value: 'binary', label: 'Binary' },
+  { value: 'base64', label: 'Base64' },
   { value: 'modbus', label: 'Modbus' }
 ]
 
