@@ -83,7 +83,14 @@ tasks:
   build:linux:
     desc: "Build Linux binary (requires Linux or CI/CD)"
     cmds:
-      - wails build -platform linux/amd64 -ldflags "-w -s"
+      - wails build -platform linux/amd64 -tags webkit2_41 -ldflags "-w -s"
+
+  release:linux:
+    desc: "Build and package Linux release tarball (hexview-linux-amd64.tar.gz)"
+    cmds:
+      - wails build -clean -platform linux/amd64 -tags webkit2_41 -ldflags "-w -s"
+      - tar -czf {{.BUILD_DIR}}/hexview-linux-amd64.tar.gz -C {{.BUILD_DIR}} {{.BINARY}}
+      - 'echo "Release artifact: {{.BUILD_DIR}}/hexview-linux-amd64.tar.gz"'
 
   build:all:
     desc: "Build for all major platforms (use in CI/CD pipeline)"
