@@ -1114,27 +1114,50 @@ func parseModbusInput(input string) ([]uint16, error) {
 			continue
 		}
 
-		var val uint64
-		var err error
-
 		if len(part) > 1 && (part[0] == 'd' || part[0] == 'D') {
-			_, err = fmt.Sscanf(part[1:], "%d", &val)
+			var val uint64
+			_, err := fmt.Sscanf(part[1:], "%d", &val)
 			if err != nil {
 				return nil, fmt.Errorf("invalid decimal value: %s", part)
 			}
-		} else {
-			cleanHex := strings.TrimPrefix(part, "0x")
-			cleanHex = strings.TrimPrefix(cleanHex, "0X")
-			_, err = fmt.Sscanf(cleanHex, "%x", &val)
-			if err != nil {
-				return nil, fmt.Errorf("invalid hex value: %s", part)
+			if val > 0xFFFF {
+				return nil, fmt.Errorf("value exceeds 16-bit range: %s", part)
 			}
+			registers = append(registers, uint16(val))
+			continue
 		}
 
+		cleanHex := strings.TrimPrefix(part, "0x")
+		cleanHex = strings.TrimPrefix(cleanHex, "0X")
+		if cleanHex == "" {
+			return nil, fmt.Errorf("invalid hex value: %s", part)
+		}
+
+		// Continuous multi-register hex: groups of 4 hex digits (one uint16 each)
+		if len(cleanHex) > 4 {
+			if len(cleanHex)%4 != 0 {
+				return nil, fmt.Errorf("continuous hex length must be a multiple of 4: %s", part)
+			}
+			for i := 0; i < len(cleanHex); i += 4 {
+				chunk := cleanHex[i : i+4]
+				var val uint64
+				_, err := fmt.Sscanf(chunk, "%x", &val)
+				if err != nil {
+					return nil, fmt.Errorf("invalid hex value: %s", part)
+				}
+				registers = append(registers, uint16(val))
+			}
+			continue
+		}
+
+		var val uint64
+		_, err := fmt.Sscanf(cleanHex, "%x", &val)
+		if err != nil {
+			return nil, fmt.Errorf("invalid hex value: %s", part)
+		}
 		if val > 0xFFFF {
 			return nil, fmt.Errorf("value exceeds 16-bit range: %s", part)
 		}
-
 		registers = append(registers, uint16(val))
 	}
 

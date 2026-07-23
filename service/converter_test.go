@@ -225,8 +225,12 @@ func TestConvertModbusRegisters_ValidInput(t *testing.T) {
 		{"comma separated", "1234,5678", false, 2},
 		{"decimal with d prefix", "d1000 d2000", false, 2},
 		{"four registers", "0x1234 0x5678 0x9ABC 0xDEF0", false, 4},
+		{"continuous hex", "0910092e0924ffeeffecffec", false, 6},
+		{"continuous with 0x", "0x0910092e", false, 2},
+		{"mixed continuous and spaced", "0910092e 0924", false, 3},
+		{"newlines", "0910\n092e", false, 2},
 		{"invalid hex", "GHIJ", true, 0},
-		{"value too large", "FFFFF", true, 0},
+		{"continuous not multiple of 4", "FFFFF", true, 0},
 	}
 
 	c := NewConverter()
@@ -325,7 +329,13 @@ func TestParseModbusInput(t *testing.T) {
 		{"1234 5678", []uint16{0x1234, 0x5678}, false},
 		{"0x1234", []uint16{0x1234}, false},
 		{"d1000", []uint16{1000}, false},
+		{"0910092e0924ffeeffecffec", []uint16{0x0910, 0x092e, 0x0924, 0xffee, 0xffec, 0xffec}, false},
+		{"0x0910092e", []uint16{0x0910, 0x092e}, false},
+		{"0910092e 0924", []uint16{0x0910, 0x092e, 0x0924}, false},
+		{"0910\n092e", []uint16{0x0910, 0x092e}, false},
 		{"GHIJ", nil, true},
+		{"FFFFF", nil, true},
+		{"09100", nil, true},
 	}
 	for _, tt := range tests {
 		got, err := parseModbusInput(tt.input)
@@ -333,8 +343,17 @@ func TestParseModbusInput(t *testing.T) {
 			t.Errorf("parseModbusInput(%q) error = %v, wantErr %v", tt.input, err, tt.wantErr)
 			continue
 		}
-		if !tt.wantErr && len(got) != len(tt.want) {
+		if tt.wantErr {
+			continue
+		}
+		if len(got) != len(tt.want) {
 			t.Errorf("parseModbusInput(%q) len = %d, want %d", tt.input, len(got), len(tt.want))
+			continue
+		}
+		for i := range tt.want {
+			if got[i] != tt.want[i] {
+				t.Errorf("parseModbusInput(%q)[%d] = 0x%04x, want 0x%04x", tt.input, i, got[i], tt.want[i])
+			}
 		}
 	}
 }
