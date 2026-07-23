@@ -29,7 +29,7 @@
     : inputMode === 'binary'
     ? 'Enter binary (e.g., 01001000 01100101)'
     : inputMode === 'modbus'
-    ? 'Enter registers: hex (1234 5678), decimal (d1000 d2000), or mixed'
+    ? 'Enter registers: hex (0910092e or 1234 5678), decimal (d1000), or mixed'
     : inputMode === 'base64'
     ? 'Enter base64 (e.g., SGVsbG8= or SGVsbG8)'
     : 'Enter decimal (e.g., 100, 10.5, or 10,2)'
@@ -99,7 +99,7 @@
   
   <div class="help-text">
     {#if isModbus}
-      Enter multiple 16-bit registers: <kbd>hex</kbd> (0x1234, 5678) or <kbd>d</kbd> prefix for decimal (d1000)
+      Enter 16-bit registers as <kbd>hex</kbd> (continuous 0910092e0924 or spaced 1234 5678) or <kbd>d</kbd> prefix for decimal (d1000)
     {:else}
       Press <kbd>⌘K</kbd> to clear input
     {/if}
